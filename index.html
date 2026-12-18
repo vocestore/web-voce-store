@@ -376,6 +376,48 @@
   }
   .promo-note b{ color:var(--accent); }
 
+  /* ---- combos basicos ---- */
+  .combo-section{
+    margin:0 calc(50% - 50vw); padding:54px max(18px, calc((100vw - 1144px) / 2));
+    background:#0d0d0e; color:#fff; border-top:1px solid #252526; border-bottom:1px solid #252526;
+  }
+  .combo-heading{ max-width:760px; margin:0 auto 28px; text-align:center; }
+  .combo-eyebrow{ color:var(--accent); font-size:11px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; margin-bottom:9px; }
+  .combo-heading h2{ margin:0 0 9px; font-size:clamp(27px,4vw,42px); letter-spacing:-.03em; }
+  .combo-heading p{ margin:0; color:#b9b9bb; font-size:14px; line-height:1.6; }
+  .combo-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  .combo-card{ min-width:0; overflow:hidden; border:1px solid #303033; border-radius:16px; background:#151516; box-shadow:0 16px 34px rgba(0,0,0,.22); }
+  .combo-card > img{ display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+  .combo-body{ padding:21px; }
+  .combo-card h3{ margin:0 0 6px; font-size:22px; letter-spacing:-.02em; }
+  .combo-card-copy{ margin:0 0 17px; color:#aeadb1; font-size:13px; line-height:1.5; }
+  .combo-slots{ display:grid; gap:10px; }
+  .combo-slot{ display:grid; grid-template-columns:72px minmax(0,1fr) minmax(0,1fr); align-items:center; gap:8px; }
+  .combo-slot label{ color:#dedee0; font-size:12px; font-weight:800; }
+  .combo-slot select{ min-width:0; width:100%; border:1px solid #414145; border-radius:8px; padding:10px 9px; background:#202023; color:#fff; font:inherit; font-size:12px; }
+  .combo-slot select:focus{ outline:2px solid rgba(220,171,36,.55); outline-offset:1px; border-color:var(--accent); }
+  .combo-footer{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:17px; padding-top:15px; border-top:1px solid #303033; }
+  .combo-price{ color:#fff; font-size:16px; font-weight:900; white-space:nowrap; }
+  .combo-price small{ display:block; margin-top:2px; color:#99999c; font-size:10.5px; font-weight:500; }
+  .combo-add{ border:0; border-radius:9px; padding:11px 14px; background:var(--accent); color:#111; font:inherit; font-size:12.5px; font-weight:900; cursor:pointer; transition:transform .16s ease, filter .16s ease; }
+  .combo-add:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .combo-add:active{ transform:translateY(0); }
+  .combo-status{ min-height:16px; margin:10px 0 0; color:#b9b9bb; font-size:11.5px; line-height:1.4; }
+  .combo-status.error{ color:#ffb0a9; }
+  .combo-status.success{ color:#b8e8c3; }
+  @media(max-width:760px){
+    .combo-grid{ grid-template-columns:1fr; }
+  }
+  @media(max-width:520px){
+    .combo-section{ padding-top:42px; padding-bottom:42px; }
+    .combo-body{ padding:17px; }
+    .combo-slot{ grid-template-columns:58px minmax(0,1fr) minmax(0,1fr); gap:6px; }
+    .combo-slot label{ font-size:11px; }
+    .combo-slot select{ padding:9px 7px; font-size:11.5px; }
+    .combo-footer{ align-items:flex-start; flex-direction:column; }
+    .combo-add{ width:100%; }
+  }
+
   /* ---- filtro por color y talla ---- */
   .catalog-filter{
     display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px;
@@ -753,6 +795,7 @@
     <div class="promo-note" id="basicosPromoNote">
       <b>S/46.90</b> la unidad · <b>Duopack S/82.90</b> · <b>Tripack S/119.90</b> (puedes combinar colores).
     </div>
+
     <div class="catalog-filter" aria-label="Filtrar polos oversize básicos">
       <span class="catalog-filter-label">Filtrar:</span>
       <select id="basicosFilterColor" aria-label="Filtrar básicos por color"></select>
@@ -806,6 +849,70 @@
       </ul>
       <a class="btn-outline" href="testimonios.html">Mira lo que dicen nuestros clientes →</a>
     </div>
+
+    <section class="combo-section" id="combos">
+      <div class="combo-heading">
+        <div class="combo-eyebrow">Compra inteligente</div>
+        <h2>Escoge tu combo</h2>
+        <p>Elige el color y la talla de cada polo. Puedes combinar colores y todas las opciones se actualizan según el stock disponible.</p>
+      </div>
+      <div class="combo-grid">
+        <article class="combo-card" data-combo="duo">
+          <img src="banner-duopack-basicos.png" alt="Elige tu Duopack de polos oversize básicos">
+          <div class="combo-body">
+            <h3>Escoge tu DUOPACK</h3>
+            <p class="combo-card-copy">Dos polos oversize básicos. Arma tu combinación de colores y tallas.</p>
+            <div class="combo-slots">
+              <div class="combo-slot" data-combo-slot="1">
+                <label>Polo 1</label>
+                <select data-combo-color aria-label="Color del polo 1"></select>
+                <select data-combo-size aria-label="Talla del polo 1"></select>
+              </div>
+              <div class="combo-slot" data-combo-slot="2">
+                <label>Polo 2</label>
+                <select data-combo-color aria-label="Color del polo 2"></select>
+                <select data-combo-size aria-label="Talla del polo 2"></select>
+              </div>
+            </div>
+            <div class="combo-footer">
+              <div class="combo-price">S/82.90<small>Duopack · combina colores</small></div>
+              <button type="button" class="combo-add" onclick="addComboToCart('duo')">Agregar DUOPACK</button>
+            </div>
+            <div class="combo-status" data-combo-status aria-live="polite"></div>
+          </div>
+        </article>
+
+        <article class="combo-card" data-combo="tripack">
+          <img src="banner-tripack-basicos.png" alt="Elige tu Tripack de polos oversize básicos">
+          <div class="combo-body">
+            <h3>Escoge tu TRIPACK</h3>
+            <p class="combo-card-copy">Tres polos oversize básicos. Elige cada prenda según las tallas y colores disponibles.</p>
+            <div class="combo-slots">
+              <div class="combo-slot" data-combo-slot="1">
+                <label>Polo 1</label>
+                <select data-combo-color aria-label="Color del polo 1"></select>
+                <select data-combo-size aria-label="Talla del polo 1"></select>
+              </div>
+              <div class="combo-slot" data-combo-slot="2">
+                <label>Polo 2</label>
+                <select data-combo-color aria-label="Color del polo 2"></select>
+                <select data-combo-size aria-label="Talla del polo 2"></select>
+              </div>
+              <div class="combo-slot" data-combo-slot="3">
+                <label>Polo 3</label>
+                <select data-combo-color aria-label="Color del polo 3"></select>
+                <select data-combo-size aria-label="Talla del polo 3"></select>
+              </div>
+            </div>
+            <div class="combo-footer">
+              <div class="combo-price">S/119.90<small>Tripack · combina colores</small></div>
+              <button type="button" class="combo-add" onclick="addComboToCart('tripack')">Agregar TRIPACK</button>
+            </div>
+            <div class="combo-status" data-combo-status aria-live="polite"></div>
+          </div>
+        </article>
+      </div>
+    </section>
   </section>
 
   <section id="marketplaces">
@@ -1193,7 +1300,7 @@ function saveCart(cart){
   localStorage.setItem('voce_cart', JSON.stringify(cart));
   renderCartBadge();
 }
-function addToCart(colorSlug, colorNombre, talla){
+function addToCart(colorSlug, colorNombre, talla, playSound = true){
   const product = catalogProduct('basico', colorSlug);
   const available = Math.max(0, Number(product?.stock?.[talla] || 0));
   if (available <= 0) return;
@@ -1214,7 +1321,84 @@ function addToCart(colorSlug, colorNombre, talla){
   }
   saveCart(cart);
   renderDrawer();
+  if (playSound) playUiTone('success');
+}
+
+function updateComboSizeOptions(slot){
+  const colorSelect = slot?.querySelector('[data-combo-color]');
+  const sizeSelect = slot?.querySelector('[data-combo-size]');
+  if (!colorSelect || !sizeSelect) return;
+  const product = catalogProduct('basico', colorSelect.value);
+  const availableSizes = product ? TALLAS.filter(t => Number(product.stock?.[t] || 0) > 0) : [];
+  sizeSelect.innerHTML = availableSizes.length
+    ? availableSizes.map(t => `<option value="${t}">Talla ${t}</option>`).join('')
+    : '<option value="">Sin stock</option>';
+  sizeSelect.disabled = !availableSizes.length;
+}
+
+function renderComboSelectors(){
+  const colors = COLORES.filter(c => TALLAS.some(t => Number(c.stock?.[t] || 0) > 0));
+  document.querySelectorAll('.combo-card').forEach(card => {
+    card.querySelectorAll('.combo-slot').forEach(slot => {
+      const colorSelect = slot.querySelector('[data-combo-color]');
+      if (!colorSelect) return;
+      colorSelect.innerHTML = colors.length
+        ? '<option value="">Color</option>' + colors.map(c => `<option value="${c.slug}">${c.nombre}</option>`).join('')
+        : '<option value="">Sin stock</option>';
+      colorSelect.disabled = !colors.length;
+      colorSelect.onchange = () => updateComboSizeOptions(slot);
+      updateComboSizeOptions(slot);
+    });
+  });
+}
+
+function addComboToCart(comboType){
+  const card = document.querySelector(`.combo-card[data-combo="${comboType}"]`);
+  if (!card) return;
+  const status = card.querySelector('[data-combo-status]');
+  const selections = [];
+  let valid = true;
+
+  card.querySelectorAll('.combo-slot').forEach(slot => {
+    const colorSelect = slot.querySelector('[data-combo-color]');
+    const sizeSelect = slot.querySelector('[data-combo-size]');
+    const product = catalogProduct('basico', colorSelect?.value);
+    const talla = sizeSelect?.value;
+    if (!product || !talla || Number(product.stock?.[talla] || 0) <= 0){ valid = false; return; }
+    selections.push({ colorSlug:product.slug, colorNombre:product.nombre, talla });
+  });
+
+  if (!valid){
+    status.className = 'combo-status error';
+    status.textContent = 'Selecciona un color y una talla disponible para cada polo.';
+    return;
+  }
+
+  const cart = loadCart();
+  const requested = {};
+  for (const item of selections){
+    const key = `${item.colorSlug}:${item.talla}`;
+    requested[key] = (requested[key] || 0) + 1;
+    const existing = cart.find(l => l.type === 'basico' && l.colorSlug === item.colorSlug && l.talla === item.talla);
+    const product = catalogProduct('basico', item.colorSlug);
+    const available = Number(product?.stock?.[item.talla] || 0);
+    if ((existing?.qty || 0) + requested[key] > available){
+      status.className = 'combo-status error';
+      status.textContent = `No hay suficientes unidades de ${item.colorNombre} en talla ${item.talla}.`;
+      return;
+    }
+  }
+
+  selections.forEach(item => addToCart(item.colorSlug, item.colorNombre, item.talla, false));
+  trackVoceEvent('add_to_cart', {
+    currency:'PEN',
+    value: comboType === 'duo' ? BASICOS_DUO_PRICE : BASICOS_TRIO_PRICE,
+    item_name: comboType === 'duo' ? 'Duopack Básicos' : 'Tripack Básicos',
+    quantity: selections.length
+  });
   playUiTone('success');
+  status.className = 'combo-status success';
+  status.textContent = `${comboType === 'duo' ? 'Duopack' : 'Tripack'} agregado al carrito.`;
 }
 function addPackToCart(pack){
   const cart = loadCart();
@@ -2287,6 +2471,7 @@ async function initStore(){
 
   reconcileCartWithStock();
   SEARCH_INDEX = buildSearchIndex();
+  renderComboSelectors();
   renderBasicos();
   setupCatalogFilter('basicos', COLORES);
 
