@@ -573,13 +573,28 @@
   .totals-row{ display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px; }
   .totals-row.grand{ font-weight:800; font-size:16px; margin-top:8px; }
   .checkout-btn{
-    width:100%; background:var(--ink); color:#fff; border:none; padding:13px;
-    border-radius:10px; font-weight:800; font-size:14.5px; cursor:pointer; margin-top:10px;
+    width:100%; min-height:52px; background:var(--ink); color:#fff; border:1px solid var(--ink);
+    padding:13px 16px; border-radius:11px; font-weight:850; font-size:14.5px;
+    letter-spacing:.01em; cursor:pointer; margin-top:12px; display:flex; align-items:center;
+    justify-content:center; gap:10px; position:relative; overflow:hidden;
+    box-shadow:0 8px 18px rgba(17,17,17,.16); transition:transform .18s ease,
+    box-shadow .18s ease, background .18s ease;
+  }
+  .checkout-btn::before{
+    content:""; position:absolute; inset:0 auto 0 0; width:5px; background:var(--accent);
+  }
+  .checkout-btn:hover{
+    background:#262626; transform:translateY(-2px); box-shadow:0 12px 24px rgba(17,17,17,.22);
+  }
+  .checkout-btn:active{ transform:translateY(0); box-shadow:0 5px 12px rgba(17,17,17,.16); }
+  .checkout-btn:focus-visible{ outline:3px solid rgba(220,171,36,.45); outline-offset:2px; }
+  .checkout-btn .ui-icon{ width:19px; height:19px; }
   }
   .checkout-btn[disabled]{ background:#cfcfcf; color:#888; cursor:not-allowed; }
   .empty-cart{ color:var(--muted); font-size:13.5px; text-align:center; padding:40px 0; }
   .ship-hint{ background:var(--panel); border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px; text-align:center; }
   .ship-hint b{ color:var(--accent-ink); }
+  .ship-hint.free{ background:#edf7f0; color:#17633a; border:1px solid #b9dfc5; font-weight:800; }
   .savings-hint{
     background:#fff5cc; border:1px solid #ead28a; border-radius:8px;
     padding:9px 10px; font-size:12.5px; font-weight:800; margin-bottom:10px; text-align:center;
@@ -956,6 +971,42 @@ let BASICOS_PROMO_UNIT = 27.30;
 const SHIPPING_FLAT = 9.90;
 const FREE_SHIPPING_MIN = 150;
 
+/* ---------------- Sonidos de confirmación ---------------- */
+function playUiTone(type = 'success'){
+  try{
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    const ctx = window.voceAudioContext || (window.voceAudioContext = new AudioContextClass());
+    const now = ctx.currentTime;
+    const isCheckout = type === 'checkout';
+    // Sonido original de recompensa: ascendente al sumar prendas y más especial al pagar.
+    const notes = isCheckout
+      ? [130.81, 261.63, 392, 523.25, 659.25, 1046.5]
+      : [523.25, 659.25, 783.99, 1046.5];
+    const spacing = isCheckout ? 0.075 : 0.075;
+    const duration = isCheckout ? 0.32 : 0.14;
+
+    if (ctx.state === 'suspended') ctx.resume();
+    notes.forEach((frequency, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + index * spacing;
+      oscillator.type = isCheckout ? (index === 0 ? 'sine' : 'triangle') : 'triangle';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(isCheckout ? (index === 0 ? 0.035 : 0.058) : 0.048, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.01);
+    });
+  } catch(e){
+    // El sonido es opcional: nunca debe impedir agregar productos o pagar.
+  }
+}
+
 let COLORES = [
   { slug:"baby-pink", nombre:"Rosado", stock:{S:5,M:5,L:5}, imagePrefix:"basico-baby-pink", imageCount:5, price:43, promoFrom:3, promoPrice:27.30, lowStockThreshold:0 },
   { slug:"blanco", nombre:"Blanco", stock:{S:5,M:5,L:5}, imagePrefix:"basico-blanco", imageCount:5, price:43, promoFrom:3, promoPrice:27.30, lowStockThreshold:0 },
@@ -1205,6 +1256,7 @@ function addToCart(colorSlug, colorNombre, talla){
   }
   saveCart(cart);
   renderDrawer();
+  playUiTone('success');
 }
 function addPackToCart(pack){
   const cart = loadCart();
@@ -1213,6 +1265,7 @@ function addPackToCart(pack){
   else cart.push({ type:'pack', packId:pack.id, n:pack.n, precio:pack.precioNum, img:pack.img, qty:1 });
   saveCart(cart);
   renderDrawer();
+  playUiTone('success');
 }
 function addBoxyfitToCart(colorSlug, colorNombre, talla){
   const product = catalogProduct('boxyfit', colorSlug);
@@ -1235,6 +1288,7 @@ function addBoxyfitToCart(colorSlug, colorNombre, talla){
   }
   saveCart(cart);
   renderDrawer();
+  playUiTone('success');
 }
 function changeQty(idx, delta){
   const cart = loadCart();
@@ -1251,6 +1305,7 @@ function changeQty(idx, delta){
   if (line.qty <= 0) cart.splice(idx,1);
   saveCart(cart);
   renderDrawer();
+  if (delta > 0) playUiTone('success');
 }
 function removeLine(idx){
   const cart = loadCart();
@@ -1787,16 +1842,20 @@ function renderDrawer(){
   const savings = cartSavings(cart);
 
   foot.innerHTML = `
-    ${falta > 0 ? `<div class="ship-hint">Te faltan <b>${money(falta)}</b> para envío gratis 🚚</div>` : ''}
+    ${falta > 0 ? `<div class="ship-hint">Te faltan <b>${money(falta)}</b> para envío gratis desde S/150</div>` : `<div class="ship-hint free">Envío gratis desbloqueado desde S/150</div>`}
     ${savings > 0 ? `<div class="savings-hint">Ahorras ${money(savings)} con las promociones de tu carrito</div>` : ''}
     <div class="totals-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
     <div class="totals-row"><span>Envío</span><span>${shipping===0 ? 'GRATIS' : money(shipping)}</span></div>
     <div class="totals-row grand"><span>Total</span><span>${money(total)}</span></div>
-    <button class="checkout-btn" onclick="goCheckout()">Ir a pagar</button>
+    <button class="checkout-btn" onclick="goCheckout()">
+      <span>Ir a pagar</span>
+      <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg>
+    </button>
   `;
 }
 function goCheckout(){
-  window.location.href = "checkout.html";
+  playUiTone('checkout');
+  window.setTimeout(() => { window.location.href = "checkout.html"; }, 180);
 }
 
 /* ---------------- Testimonios en la página principal ---------------- */
