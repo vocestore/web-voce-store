@@ -589,6 +589,35 @@
   .checkout-btn:active{ transform:translateY(0); box-shadow:0 5px 12px rgba(17,17,17,.16); }
   .checkout-btn:focus-visible{ outline:3px solid rgba(220,171,36,.45); outline-offset:2px; }
   .checkout-btn .ui-icon{ width:19px; height:19px; }
+  .checkout-btn > span:first-child,
+  .checkout-btn > .ui-icon{ position:relative; z-index:2; }
+  .checkout-burst{ position:absolute; inset:50%; width:1px; height:1px; pointer-events:none; z-index:1; }
+  .checkout-spark{
+    --angle:0deg; position:absolute; left:0; top:0; width:5px; height:14px;
+    border-radius:999px; background:var(--accent); opacity:0;
+    transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-17px) scale(.35);
+  }
+  .checkout-btn.launching{ animation:checkoutLaunch .42s ease-out both; }
+  .checkout-btn.launching::after{
+    content:""; position:absolute; inset:-18px; border-radius:18px; pointer-events:none;
+    background:radial-gradient(circle, rgba(220,171,36,.58) 0%, rgba(220,171,36,.18) 35%, transparent 70%);
+    opacity:0; animation:checkoutFlash .42s ease-out both;
+  }
+  .checkout-btn.launching .checkout-spark{ animation:checkoutSpark .42s ease-out both; }
+  @keyframes checkoutLaunch{
+    0%{ transform:scale(1); filter:brightness(1); }
+    35%{ transform:scale(1.035); filter:brightness(1.35); }
+    100%{ transform:scale(1); filter:brightness(1); }
+  }
+  @keyframes checkoutFlash{
+    0%{ opacity:0; transform:scale(.7); }
+    30%{ opacity:1; transform:scale(1); }
+    100%{ opacity:0; transform:scale(1.18); }
+  }
+  @keyframes checkoutSpark{
+    0%{ opacity:0; transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-10px) scale(.25); }
+    25%{ opacity:1; }
+    100%{ opacity:0; transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-34px) scale(1); }
   }
   .checkout-btn[disabled]{ background:#cfcfcf; color:#888; cursor:not-allowed; }
   .empty-cart{ color:var(--muted); font-size:13.5px; text-align:center; padding:40px 0; }
@@ -1850,12 +1879,22 @@ function renderDrawer(){
     <button class="checkout-btn" onclick="goCheckout()">
       <span>Ir a pagar</span>
       <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg>
+      <span class="checkout-burst" aria-hidden="true">
+        <i class="checkout-spark" style="--angle:0deg"></i><i class="checkout-spark" style="--angle:45deg"></i>
+        <i class="checkout-spark" style="--angle:90deg"></i><i class="checkout-spark" style="--angle:135deg"></i>
+        <i class="checkout-spark" style="--angle:180deg"></i><i class="checkout-spark" style="--angle:225deg"></i>
+        <i class="checkout-spark" style="--angle:270deg"></i><i class="checkout-spark" style="--angle:315deg"></i>
+      </span>
     </button>
   `;
 }
 function goCheckout(){
+  if (window.voceCheckoutStarting) return;
+  window.voceCheckoutStarting = true;
+  const checkoutButton = document.querySelector('.checkout-btn');
+  if (checkoutButton) checkoutButton.classList.add('launching');
   playUiTone('checkout');
-  window.setTimeout(() => { window.location.href = "checkout.html"; }, 180);
+  window.setTimeout(() => { window.location.href = "checkout.html"; }, 420);
 }
 
 /* ---------------- Testimonios en la página principal ---------------- */
