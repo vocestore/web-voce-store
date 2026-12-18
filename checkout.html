@@ -161,9 +161,11 @@ function trackVoceEvent(eventName, params = {}){
 const STOCK_ENDPOINT = "https://script.google.com/macros/s/AKfycbxhdxGvOHEUQlQ8SLzSZAuwKqpWpcBj9svpAjI8sL-Bklj-oqlZORdilFrg6luxZ7gY/exec";
 const STOCK_CACHE_KEY = "voce_stock_cache_v1";
 
-let BASICOS_PRICE = 43;
-let BASICOS_PROMO_FROM = 3;
-let BASICOS_PROMO_UNIT = 27.30;
+const BASICOS_PRICE = 46.90;
+const BASICOS_DUO_PRICE = 82.90;
+const BASICOS_TRIO_PRICE = 119.90;
+const BASICOS_PROMO_FROM = 3;
+const BASICOS_PROMO_UNIT = BASICOS_TRIO_PRICE / 3;
 const SHIPPING_FLAT = 9.90;
 const FREE_SHIPPING_MIN = 150;
 
@@ -274,11 +276,7 @@ function applyCheckoutStockPayload(payload){
   const basicos = payload.products.filter(p => p.category === 'basico');
   const boxy = payload.products.filter(p => p.category === 'boxyfit');
 
-  if (basicos.length){
-    BASICOS_PRICE = Number(basicos[0].price || BASICOS_PRICE);
-    BASICOS_PROMO_FROM = Math.max(1, Number(basicos[0].promoFrom || BASICOS_PROMO_FROM));
-    BASICOS_PROMO_UNIT = Number(basicos[0].promoPrice || BASICOS_PROMO_UNIT);
-  }
+  // El endpoint aporta stock y variantes; los precios comerciales se mantienen fijos aquí.
 
   if (boxy.length){
     BOXYFIT_PRICE = Number(boxy[0].price || BOXYFIT_PRICE);
@@ -365,7 +363,7 @@ function reconcileCheckoutCart(cart){
 
   cart.forEach(line => {
     if (line.type === 'pack'){
-      next.push(line);
+      adjusted = true;
       return;
     }
 
@@ -399,11 +397,15 @@ function basicoLines(cart){ return cart.filter(l => l.type==='basico' || !l.type
 function boxyfitLines(cart){ return cart.filter(l => l.type==='boxyfit'); }
 function packLines(cart){ return cart.filter(l => l.type==='pack'); }
 function cartTotalQty(cart){ return cart.reduce((s,l)=>s+l.qty,0); }
+function basicosPriceForQty(qty){
+  const trios = Math.floor(qty / 3);
+  const remainder = qty % 3;
+  return trios * BASICOS_TRIO_PRICE + (remainder === 2 ? BASICOS_DUO_PRICE : remainder * BASICOS_PRICE);
+}
 function cartSubtotal(cart){
   const basicos = basicoLines(cart);
   const bqty = basicos.reduce((s,l)=>s+l.qty,0);
-  const bunit = bqty >= BASICOS_PROMO_FROM ? BASICOS_PROMO_UNIT : BASICOS_PRICE;
-  const basicosTotal = bqty * bunit;
+  const basicosTotal = basicosPriceForQty(bqty);
 
   const boxyfit = boxyfitLines(cart);
   const xqty = boxyfit.reduce((s,l)=>s+l.qty,0);
