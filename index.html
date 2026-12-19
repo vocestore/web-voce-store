@@ -636,7 +636,7 @@
     letter-spacing:.01em; cursor:pointer; margin-top:12px; display:flex; align-items:center;
     justify-content:center; gap:10px; position:relative; overflow:hidden;
     box-shadow:0 8px 18px rgba(17,17,17,.16); transition:transform .18s ease,
-    box-shadow .18s ease, background .18s ease; text-decoration:none;
+    box-shadow .18s ease, background .18s ease; text-decoration:none; overflow:visible;
   }
   .checkout-btn::before{
     content:""; position:absolute; inset:0 auto 0 0; width:5px; background:var(--accent);
@@ -653,29 +653,29 @@
   .checkout-spark{
     --angle:0deg; position:absolute; left:0; top:0; width:5px; height:14px;
     border-radius:999px; background:var(--accent); opacity:0;
-    transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-17px) scale(.35);
+    transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-22px) scale(.35);
   }
-  .checkout-btn.launching{ animation:checkoutLaunch .42s ease-out both; }
+  .checkout-btn.launching{ animation:checkoutLaunch .52s ease-out both; z-index:3; }
   .checkout-btn.launching::after{
-    content:""; position:absolute; inset:-18px; border-radius:18px; pointer-events:none;
-    background:radial-gradient(circle, rgba(220,171,36,.58) 0%, rgba(220,171,36,.18) 35%, transparent 70%);
-    opacity:0; animation:checkoutFlash .42s ease-out both;
+    content:""; position:absolute; inset:-34px; border-radius:30px; pointer-events:none; z-index:0;
+    background:radial-gradient(circle, rgba(220,171,36,.78) 0%, rgba(220,171,36,.28) 35%, transparent 72%);
+    opacity:0; animation:checkoutFlash .52s ease-out both;
   }
-  .checkout-btn.launching .checkout-spark{ animation:checkoutSpark .42s ease-out both; }
+  .checkout-btn.launching .checkout-spark{ width:7px; height:21px; animation:checkoutSpark .52s ease-out both; }
   @keyframes checkoutLaunch{
     0%{ transform:scale(1); filter:brightness(1); }
-    35%{ transform:scale(1.035); filter:brightness(1.35); }
+    35%{ transform:scale(1.08); filter:brightness(1.55); box-shadow:0 0 0 7px rgba(220,171,36,.22), 0 0 34px rgba(220,171,36,.72); }
     100%{ transform:scale(1); filter:brightness(1); }
   }
   @keyframes checkoutFlash{
-    0%{ opacity:0; transform:scale(.7); }
+    0%{ opacity:0; transform:scale(.55); }
     30%{ opacity:1; transform:scale(1); }
-    100%{ opacity:0; transform:scale(1.18); }
+    100%{ opacity:0; transform:scale(1.35); }
   }
   @keyframes checkoutSpark{
-    0%{ opacity:0; transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-10px) scale(.25); }
+    0%{ opacity:0; transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-12px) scale(.25); }
     25%{ opacity:1; }
-    100%{ opacity:0; transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-34px) scale(1); }
+    100%{ opacity:0; transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-52px) scale(1.15); }
   }
   .checkout-btn[disabled]{ background:#cfcfcf; color:#888; cursor:not-allowed; }
   .empty-cart{ color:var(--muted); font-size:13.5px; text-align:center; padding:40px 0; }
@@ -2078,8 +2078,16 @@ function renderDrawer(){
 }
 function goCheckout(event){
   const checkoutButton = event?.currentTarget || document.querySelector('.checkout-btn');
-  if (checkoutButton) checkoutButton.classList.add('launching');
+  if (event) event.preventDefault();
+  if (checkoutButton){
+    checkoutButton.classList.remove('launching');
+    void checkoutButton.offsetWidth;
+    checkoutButton.classList.add('launching');
+  }
   playUiTone('checkout');
+  const destination = checkoutButton?.getAttribute('href') || 'checkout.html';
+  window.setTimeout(() => { window.location.assign(destination); }, 280);
+  return false;
 }
 
 /* ---------------- Testimonios en la página principal ---------------- */
