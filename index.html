@@ -686,6 +686,26 @@
     .mobile-cart-bar.visible ~ .wa-float{ bottom:84px; }
   }
 
+  /* ---- aviso temporal ---- */
+  .notice-modal{
+    position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center;
+    padding:20px; background:rgba(0,0,0,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .notice-modal.open{ display:flex; }
+  .notice-dialog{ position:relative; width:min(560px,100%); max-height:calc(100vh - 40px); overflow:auto; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(0,0,0,.38); }
+  .notice-dialog img{ width:100%; height:auto; display:block; }
+  .notice-close{
+    position:absolute; top:10px; right:10px; z-index:2; width:36px; height:36px;
+    border:1px solid rgba(255,255,255,.55); border-radius:50%; background:rgba(0,0,0,.72);
+    color:#fff; font-size:23px; line-height:1; cursor:pointer;
+  }
+  .notice-close:hover{ background:#000; }
+  @media(max-width:520px){
+    .notice-modal{ padding:12px; }
+    .notice-dialog{ max-height:calc(100vh - 24px); border-radius:14px; }
+    .notice-close{ top:8px; right:8px; width:32px; height:32px; font-size:20px; }
+  }
+
 
   /* Navegación móvil: logo + acciones arriba, categorías deslizables debajo */
   @media(max-width:700px){
@@ -999,6 +1019,13 @@
 
 <div class="mobile-cart-bar" id="mobileCartBar">
   <button type="button" id="mobileCartButton" onclick="openCart()">Ver carrito</button>
+</div>
+
+<div class="notice-modal" id="personalizadosNotice" role="dialog" aria-modal="true" aria-label="Aviso de pedidos personalizados">
+  <div class="notice-dialog">
+    <button type="button" class="notice-close" onclick="closePersonalizadosNotice()" aria-label="Cerrar aviso">×</button>
+    <img src="popup-pedidos-personalizados-pausa.png" alt="Pedidos personalizados en pausa hasta el 1 de enero">
+  </div>
 </div>
 
 <a class="wa-float" href="https://wa.me/51965165095?text=Hola%20VOCE%20STORE%2C%20tengo%20una%20consulta" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="whatsapp-icon.png" alt="WhatsApp"></a>
@@ -2465,6 +2492,37 @@ function observeProductCards(){
   });
 })();
 
+const PERSONALIZADOS_NOTICE_SEEN_KEY = 'voce_personalizados_notice_seen_v1';
+const PERSONALIZADOS_NOTICE_EXPIRY = new Date(2026, 11, 31, 23, 59, 59, 999);
+
+function localDateKey(date = new Date()){
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function closePersonalizadosNotice(){
+  document.getElementById('personalizadosNotice')?.classList.remove('open');
+}
+
+function maybeShowPersonalizadosNotice(){
+  const now = new Date();
+  if (now > PERSONALIZADOS_NOTICE_EXPIRY) return;
+  try{
+    if (localStorage.getItem(PERSONALIZADOS_NOTICE_SEEN_KEY) === localDateKey(now)) return;
+    localStorage.setItem(PERSONALIZADOS_NOTICE_SEEN_KEY, localDateKey(now));
+  }catch(e){}
+  window.setTimeout(() => document.getElementById('personalizadosNotice')?.classList.add('open'), 700);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePersonalizadosNotice();
+});
+document.getElementById('personalizadosNotice')?.addEventListener('click', e => {
+  if (e.target.id === 'personalizadosNotice') closePersonalizadosNotice();
+});
+
 
 async function initStore(){
   await loadStockFromSheet();
@@ -2479,6 +2537,7 @@ async function initStore(){
   observeProductCards();
   loadHomeTestimonials();
   renderCartBadge();
+  maybeShowPersonalizadosNotice();
 }
 
 initStore();
