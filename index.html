@@ -636,7 +636,7 @@
     letter-spacing:.01em; cursor:pointer; margin-top:12px; display:flex; align-items:center;
     justify-content:center; gap:10px; position:relative; overflow:hidden;
     box-shadow:0 8px 18px rgba(17,17,17,.16); transition:transform .18s ease,
-    box-shadow .18s ease, background .18s ease;
+    box-shadow .18s ease, background .18s ease; text-decoration:none;
   }
   .checkout-btn::before{
     content:""; position:absolute; inset:0 auto 0 0; width:5px; background:var(--accent);
@@ -2064,7 +2064,7 @@ function renderDrawer(){
     <div class="totals-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
     <div class="totals-row"><span>Envío</span><span>${shipping===0 ? 'GRATIS' : money(shipping)}</span></div>
     <div class="totals-row grand"><span>Total</span><span>${money(total)}</span></div>
-    <button class="checkout-btn" onclick="goCheckout()">
+    <a class="checkout-btn" href="checkout.html" onclick="goCheckout(event)">
       <span>Ir a pagar</span>
       <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg>
       <span class="checkout-burst" aria-hidden="true">
@@ -2073,16 +2073,13 @@ function renderDrawer(){
         <i class="checkout-spark" style="--angle:180deg"></i><i class="checkout-spark" style="--angle:225deg"></i>
         <i class="checkout-spark" style="--angle:270deg"></i><i class="checkout-spark" style="--angle:315deg"></i>
       </span>
-    </button>
+    </a>
   `;
 }
-function goCheckout(){
-  if (window.voceCheckoutStarting) return;
-  window.voceCheckoutStarting = true;
-  const checkoutButton = document.querySelector('.checkout-btn');
+function goCheckout(event){
+  const checkoutButton = event?.currentTarget || document.querySelector('.checkout-btn');
   if (checkoutButton) checkoutButton.classList.add('launching');
   playUiTone('checkout');
-  window.setTimeout(() => { window.location.href = "checkout.html"; }, 420);
 }
 
 /* ---------------- Testimonios en la página principal ---------------- */
